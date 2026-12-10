@@ -603,3 +603,88 @@ data class StoryStatus(
     val pending: Int = 0,
     val downloaded: Int = 0,
 )
+
+/* ------------------------------------------------------------ auto messages / streak keeper (server v1.17) */
+
+@Serializable
+enum class AutoMessageUnit {
+    @SerialName("seconds") Seconds,
+    @SerialName("minutes") Minutes,
+    @SerialName("hours") Hours,
+    @SerialName("days") Days;
+
+    val wire: String get() = name.lowercase()
+    val seconds: Long get() = when (this) { Seconds -> 1; Minutes -> 60; Hours -> 3600; Days -> 86400 }
+}
+
+/**
+ * The server's `AutoMessageSchedule` union, flattened: [kind] "times" uses [times] ("HH:MM") and [days] (0 = Sunday);
+ * "interval" uses [every] [unit]. Unknown kinds read as "times" with no times (shown, not editable).
+ */
+@Serializable
+data class AutoMessageSchedule(
+    val kind: String = "times",
+    val times: List<String> = emptyList(),
+    val days: List<Int> = emptyList(),
+    val every: Int = 1,
+    val unit: AutoMessageUnit = AutoMessageUnit.Hours,
+)
+
+@Serializable
+enum class AutoMessageStatus {
+    @SerialName("sent") Sent,
+    @SerialName("partial") Partial,
+    @SerialName("skipped") Skipped,
+    @SerialName("failed") Failed,
+    @SerialName("waiting") Waiting,
+    Unknown,
+}
+
+@Serializable
+data class AutoMessage(
+    val id: String,
+    val name: String = "",
+    val enabled: Boolean = true,
+    val chatIds: List<String> = emptyList(),
+    val messages: List<String> = emptyList(),
+    val schedule: AutoMessageSchedule = AutoMessageSchedule(),
+    val timeZone: String = "UTC",
+    val jitterSeconds: Int = 0,
+    val skipIfSentToday: Boolean = false,
+    val nextRunAt: Long? = null,
+    val lastRunAt: Long? = null,
+    val lastStatus: AutoMessageStatus? = null,
+    val lastDetail: String? = null,
+    val createdAt: Long = 0,
+    val updatedAt: Long = 0,
+)
+
+@Serializable
+data class AutoMessageRun(
+    val jobId: String,
+    val at: Long,
+    val chatId: String,
+    val status: AutoMessageStatus = AutoMessageStatus.Unknown,
+    val detail: String? = null,
+)
+
+@Serializable
+data class AutoMessageList(
+    val jobs: List<AutoMessage> = emptyList(),
+    val runs: List<AutoMessageRun> = emptyList(),
+    val sessionMode: TtScheduleMode = TtScheduleMode.On,
+    val sendsPerHour: Int = 0,
+    val maxSendsPerHour: Int = 240,
+)
+
+/** What the app sends to create/replace a job (built by hand: the server's schema is strict and needs every field). */
+data class AutoMessageInput(
+    val name: String,
+    val enabled: Boolean,
+    val chatIds: List<String>,
+    val messages: List<String>,
+    val schedule: AutoMessageSchedule,
+    val timeZone: String,
+    val jitterSeconds: Int,
+    val skipIfSentToday: Boolean,
+)

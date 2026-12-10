@@ -27,8 +27,8 @@ android {
         applicationId = "io.github.revocx35.tiktoklogger"
         minSdk = 26
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.8.1"
+        versionCode = 13
+        versionName = "0.9.0"
         // On-device tests (app/src/androidTest): ./gradlew :app:connectedDebugAndroidTest with an emulator running.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

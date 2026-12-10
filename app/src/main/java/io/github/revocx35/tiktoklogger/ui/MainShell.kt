@@ -90,6 +90,8 @@ import io.github.revocx35.tiktoklogger.ui.screens.ChatListViewModel
 import io.github.revocx35.tiktoklogger.ui.screens.ChatPane
 import io.github.revocx35.tiktoklogger.ui.screens.StoriesScreen
 import io.github.revocx35.tiktoklogger.ui.screens.StoriesViewModel
+import io.github.revocx35.tiktoklogger.ui.screens.StreaksScreen
+import io.github.revocx35.tiktoklogger.ui.screens.StreaksViewModel
 import io.github.revocx35.tiktoklogger.ui.screens.ChatViewModel
 import io.github.revocx35.tiktoklogger.ui.screens.DeletedScreen
 import io.github.revocx35.tiktoklogger.ui.screens.DeletedViewModel
@@ -116,6 +118,7 @@ import kotlinx.serialization.Serializable
 @Serializable object TikTokRoute
 @Serializable object FeedRoute
 @Serializable object StoriesRoute
+@Serializable object StreaksRoute
 /** A TikTok profile (server v1.15); "me" = the account the server is logged in with. */
 @Serializable data class ProfileRoute(val username: String = "me")
 @Serializable object SettingsRoute
@@ -132,6 +135,7 @@ enum class Tab(val label: String, val icon: ImageVector, val iconOn: ImageVector
     Stories("Stories", WaIcons.stories, WaIcons.storiesFill, tab = "Stories"),
     Deleted("Unsent", WaIcons.deleted, WaIcons.deletedFill, tab = "Unsent"),
     Profile("Profile", WaIcons.user, WaIcons.userFill),
+    Streaks("Streaks", WaIcons.flame, WaIcons.flameFill),
     TikTok("TikTok", WaIcons.monitor, WaIcons.monitorFill),
     Admin("Users", WaIcons.group, WaIcons.groupFill, adminOnly = true),
     Settings("Settings", WaIcons.settings, WaIcons.settingsFill),
@@ -148,6 +152,7 @@ private fun tabRoute(t: Tab): Any = when (t) {
     Tab.Feed -> FeedRoute
     Tab.Stories -> StoriesRoute
     Tab.Profile -> ProfileRoute()
+    Tab.Streaks -> StreaksRoute
     Tab.TikTok -> TikTokRoute
     Tab.Settings -> SettingsRoute
     Tab.Admin -> AdminRoute
@@ -275,6 +280,7 @@ fun MainShell(graph: AppGraph, session: ServerSession, state: AppState, wa: TtSt
         dest.hasRoute<FeedRoute>() -> Tab.Feed
         dest.hasRoute<StoriesRoute>() -> Tab.Stories
         dest.hasRoute<ProfileRoute>() -> Tab.Profile
+        dest.hasRoute<StreaksRoute>() -> Tab.Streaks
         dest.hasRoute<TikTokRoute>() -> Tab.TikTok
         dest.hasRoute<SettingsRoute>() -> Tab.Settings
         dest.hasRoute<AdminRoute>() -> Tab.Admin
@@ -375,6 +381,10 @@ fun MainShell(graph: AppGraph, session: ServerSession, state: AppState, wa: TtSt
                         composable<StoriesRoute> {
                             val vm: StoriesViewModel = viewModel(key = "stories:${session.id}") { StoriesViewModel(session) }
                             StoriesScreen(vm, session)
+                        }
+                        composable<StreaksRoute> {
+                            val vm: StreaksViewModel = viewModel(key = "streaks:${session.id}") { StreaksViewModel(session) }
+                            StreaksScreen(vm, wa?.connected == true)
                         }
                         composable<AdminRoute> {
                             AdminScreen(AdminDeps(session.api, state.username, state.totpEnabled == true))

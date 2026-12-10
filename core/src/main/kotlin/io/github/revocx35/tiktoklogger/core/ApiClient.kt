@@ -290,6 +290,41 @@ class ApiClient(baseClient: OkHttpClient, val baseUrl: HttpUrl) {
         put("onJitterMinutes", JsonPrimitive(onJitterMinutes))
     }
 
+    /* ---------------------------------------------------- auto messages / streak keeper */
+
+    suspend fun autoMessages(): AutoMessageList = get("/api/auto-messages")
+
+    private fun JsonObjectBuilder.autoBody(c: AutoMessageInput) {
+        put("name", JsonPrimitive(c.name))
+        put("enabled", JsonPrimitive(c.enabled))
+        put("chatIds", JsonArray(c.chatIds.map { JsonPrimitive(it) }))
+        put("messages", JsonArray(c.messages.map { JsonPrimitive(it) }))
+        put(
+            "schedule",
+            if (c.schedule.kind == "interval") {
+                buildJsonObject {
+                    put("kind", JsonPrimitive("interval"))
+                    put("every", JsonPrimitive(c.schedule.every))
+                    put("unit", JsonPrimitive(c.schedule.unit.wire))
+                }
+            } else {
+                buildJsonObject {
+                    put("kind", JsonPrimitive("times"))
+                    put("times", JsonArray(c.schedule.times.map { JsonPrimitive(it) }))
+                    put("days", JsonArray(c.schedule.days.map { JsonPrimitive(it) }))
+                }
+            },
+        )
+        put("timeZone", JsonPrimitive(c.timeZone))
+        put("jitterSeconds", JsonPrimitive(c.jitterSeconds))
+        put("skipIfSentToday", JsonPrimitive(c.skipIfSentToday))
+    }
+
+    suspend fun autoMessageCreate(c: AutoMessageInput): AutoMessage = sendJson("POST", "/api/auto-messages") { autoBody(c) }
+    suspend fun autoMessageUpdate(id: String, c: AutoMessageInput): AutoMessage = sendJson("PUT", "/api/auto-messages/${enc(id)}") { autoBody(c) }
+    suspend fun autoMessageDelete(id: String): OkResponse = request("DELETE", "/api/auto-messages/${enc(id)}", null, null, OkResponse.serializer())
+    suspend fun autoMessageRun(id: String): AutoMessage = post("/api/auto-messages/${enc(id)}/run")
+
     suspend fun adminResetUser(id: Int, mode: ResetMode, customPassword: String?, adminPassword: String, totp: String?): ResetUserResponse =
         sendJson("POST", "/api/admin/users/$id/reset") {
             put("mode", JsonPrimitive(if (mode == ResetMode.Wipe) "wipe" else "recovery"))

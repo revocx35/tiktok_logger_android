@@ -11,7 +11,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) (modules, flows, the *Look* section) and
 | `core/` | Kotlin/JVM, no Android: `ApiClient` (OkHttp + kotlinx-serialization, `Origin` + `X-CSRF-Token` on every call), `Models.kt` (mirror of the server's `shared/api.d.ts`), `EventStream` (SSE), `Authentik` (OAuth2 + PKCE interceptor), `vnc/` (RFB client) |
 | `app/src/main/java/.../data/` | `AppGraph` (pinned OkHttp per account), `SecureCookieJar` (Keystore AES-GCM), `ServerTrust`, `AuthentikSignIn`, `AppController` (accounts, state, events), `Prefs` |
 | `app/src/main/java/.../ui/MainShell.kt` | Navigation: TikTok tab bar (phones), icon sidebar (wide), Profile/More sheet, routes |
-| `app/src/main/java/.../ui/screens/` | Chats (inbox + chat), Feed (For You; `VideoActionsModel` + `VideoPane` are shared with profiles), Profile (0.6.0), Stories, Pages (Unsent, Search), TikTok (VNC), Settings, Admin, Auth, Accounts, Server |
+| `app/src/main/java/.../ui/screens/` | Chats (inbox + chat), Streaks (auto messages), Feed (For You; `VideoActionsModel` + `VideoPane` are shared with profiles), Profile (0.6.0), Stories, Pages (Unsent, Search), TikTok (VNC), Settings, Admin, Auth, Accounts, Server |
 | `app/src/main/java/.../ui/components/` | `MessageBubble`, `Composer`, `MessageMedia`, `Avatar`, `WaTextView`, shared `Components.kt` (buttons, fields, chips, search box, `BrandMark`) |
 | `app/src/main/java/.../ui/theme/` | `Theme.kt` (colour tokens + type scale = the web's `styles.css`), `WaIcons.kt` (generated from the web's `Icon.tsx`) |
 | `app/src/main/res/font/` | TikTok Sans TTFs (OFL, `third_party/TikTokSans-OFL.txt`) |
@@ -22,7 +22,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) (modules, flows, the *Look* section) and
 
 ```bash
 echo "sdk.dir=/opt/android-sdk" > local.properties          # on CT 105; local.properties is gitignored
-/usr/local/bin/heavy ./gradlew :core:test :app:testDebugUnitTest --max-workers=1   # 35 core + 47 app tests
+/usr/local/bin/heavy ./gradlew :core:test :app:testDebugUnitTest --max-workers=1   # 35 core + 53 app tests
 /usr/local/bin/heavy ./gradlew :app:recordRoborazziDebug --max-workers=1           # renders app/build/screenshots/*.png
 /usr/local/bin/heavy ./gradlew :app:lintDebug :app:assembleDebug --max-workers=1
 ```
@@ -64,6 +64,11 @@ release workflow signs with the `KEYSTORE_*` secrets and attaches the APK. There
   with the owner's alt account) — do not add UI for them before the server routes exist.
 - Screenshots of the real feed: `screencap` is black for `PlayerView` (SurfaceView) and while FLAG_SECURE is on — see
   ARCHITECTURE "Checking the feed without a TikTok account".
+- **Streaks (0.9.0):** auto-message bodies go through `ApiClient.autoBody` (hand-built JSON — `ApiJson` has
+  `encodeDefaults = false` and the server's zod schema is strict, so a data-class body would lose fields). Keep
+  `autoMessageProblem()` in step with the server's `AutoMessageSchema`. On this host Gradle needs JDK 21
+  (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`, `-Porg.gradle.java.installations.paths=$JAVA_HOME`); the default
+  JDK 25 has no compiler capability for the toolchain.
 - **Admin session schedule (0.8.0):** `TtScheduleView`/`TtScheduleMode` mirror the server's `shared/api.d.ts`; the server adds no `TtState` value for "switched off" (it is `idle` + detail), so don't add one here either.
 
 - Password managers (Bitwarden): `WaTextField` sets Compose autofill `contentType` (Username / Password / NewPassword). Tag every login/signup/password field with it, or the manager only fills the password.

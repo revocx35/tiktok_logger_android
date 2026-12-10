@@ -95,6 +95,17 @@ server's (`tt/stories.ts`); the app only reads what was stored and can save a st
   `Content-Disposition` (`story_@user_2026-10-23_05-37.jpg`). Android 10+; a story whose media is still downloading says so
   instead of saving an empty file.
 
+## Streaks (0.9.0, server v1.17)
+
+`StreaksScreen` + `StreaksViewModel` (behind the `StreaksState` interface, so `ScreenshotTest` renders it with a fake)
+mirror the web's `/auto` page over `GET/POST /api/auto-messages`, `PUT/DELETE /api/auto-messages/:id` and
+`POST /api/auto-messages/:id/run`; refreshed every 15 s and on stream reopen. `AutoMessageSchedule` is the server's
+`times | interval` union flattened into one class; create/replace bodies are built by hand (`ApiClient.autoBody`)
+because the server's schema is strict and `ApiJson` drops defaults. `autoMessageProblem()` repeats the server's checks
+(15 s minimum, delay shorter than the interval, HH:MM times) so Save is disabled before a 400. Names and avatars come
+from `GET /api/chats`. Times are typed as HH:MM; the time zone defaults to the phone's. The tab lives in the Profile
+sheet (flame icon, `WaIcons.flame`/`flameFill` from the web's `Icon.tsx`).
+
 ## Chats and messages
 
 `ChatScreens`/`ChatViewModel` page through `GET /api/messages` (`before`/`after`/`around`), render `MessageType`s
@@ -145,7 +156,7 @@ being shown; `AppController` owns the switch:
 - `core`: JSON/API contract (`ApiClientTest`, including the feed and the 0.6.0 profile/follow/repost/thread calls), authentik flow (`AuthentikTest`), RFB/DES
   (`RfbTest`), text/link handling (`TtTextTest`), formatting, and a live-server test that is skipped unless a server
   address is provided.
-- `app`: view-model selection logic, auto-save policy, the feed pager (`FeedPagerTest`: window merge, player slots), the feed's rail and scaling
+- `app`: `StreaksTest` (auto-message wire format, schedule wording, client-side checks), view-model selection logic, auto-save policy, the feed pager (`FeedPagerTest`: window merge, player slots), the feed's rail and scaling
   (`FeedResizeTest`: the pref, the `RESIZE_MODE`/`ContentScale` mapping on a real `PlayerView`, clicking the resize
   button both ways), and screenshot render tests (Roborazzi) for the main screens.
 - CI runs `:core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`.

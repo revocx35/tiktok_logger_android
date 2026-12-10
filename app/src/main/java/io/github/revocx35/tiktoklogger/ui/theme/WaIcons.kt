@@ -55,6 +55,7 @@ object WaIcons {
     val mute: ImageVector by lazy { stroke("mute", "M11 5 6 9H3v6h3l5 4z", "M22 9l-6 6", "M16 9l6 6") }
     val play: ImageVector by lazy { solid("play", "M7 4.5v15l13-7.5z") }
     val pause: ImageVector by lazy { solid("pause", "M6 4h4v16H6zm8 0h4v16h-4z") }
+    val flame: ImageVector by lazy { stroke("flame", "M12 2.5c.6 3.2 2.5 4.9 4.2 6.8a7.4 7.4 0 0 1 2.3 5.2 6.5 6.5 0 0 1-13 0c0-2.6 1.2-4.4 2.6-5.8.2 1.6.9 2.8 2 3.4C10 9 10.6 5.4 12 2.5z") }
     val clock: ImageVector by lazy { stroke("clock", "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z", "M12 7v5l3 2") }
     val eye: ImageVector by lazy { stroke("eye", "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z") }
     val lock: ImageVector by lazy { stroke("lock", "M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1z", "M8 11V7a4 4 0 0 1 8 0v4") }
@@ -68,6 +69,7 @@ object WaIcons {
     val storiesFill: ImageVector by lazy { solid("storiesFill", "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 6v3H8v2h3v3h2v-3h3v-2h-3V8z") }
     val deletedFill: ImageVector by lazy { solid("deletedFill", "M10.5 2h3A2.5 2.5 0 0 1 16 4.5V5h4.5a1 1 0 1 1 0 2h-.6l-1 12.7a2.5 2.5 0 0 1-2.5 2.3H7.6a2.5 2.5 0 0 1-2.5-2.3L4.1 7h-.6a1 1 0 0 1 0-2H8v-.5A2.5 2.5 0 0 1 10.5 2zM10 4.5V5h4v-.5a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5zm0 6a1 1 0 0 0-1 1v5a1 1 0 1 0 2 0v-5a1 1 0 0 0-1-1zm4 0a1 1 0 0 0-1 1v5a1 1 0 1 0 2 0v-5a1 1 0 0 0-1-1z") }
     val monitorFill: ImageVector by lazy { solid("monitorFill", "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.3 2.2A8 8 0 0 0 4.1 11h3.4c.1-2.5.6-4.9 1.6-6.8zm2.6 0c1 1.9 1.5 4.3 1.6 6.8h3.4a8 8 0 0 0-5-6.8zM12 4.6c-1 1.6-2.4 3.8-2.5 6.4h5c-.1-2.6-1.5-4.8-2.5-6.4zM4.1 13a8 8 0 0 0 5 6.8c-1-1.9-1.5-4.3-1.6-6.8zm5.4 0c.1 2.6 1.5 4.8 2.5 6.4 1-1.6 2.4-3.8 2.5-6.4zm7 0c-.1 2.5-.6 4.9-1.6 6.8a8 8 0 0 0 5-6.8z") }
+    val flameFill: ImageVector by lazy { solid("flameFill", "M12 2.5c.6 3.2 2.5 4.9 4.2 6.8a7.4 7.4 0 0 1 2.3 5.2 6.5 6.5 0 0 1-13 0c0-2.6 1.2-4.4 2.6-5.8.2 1.6.9 2.8 2 3.4C10 9 10.6 5.4 12 2.5z") }
     val settingsFill: ImageVector by lazy { solid("settingsFill", "M10.4 1.5h3.2l.6 2.7 1.4.6 2.3-1.5 2.3 2.3-1.5 2.3.6 1.4 2.7.6v3.2l-2.7.6-.6 1.4 1.5 2.3-2.3 2.3-2.3-1.5-1.4.6-.6 2.7h-3.2l-.6-2.7-1.4-.6-2.3 1.5-2.3-2.3 1.5-2.3-.6-1.4-2.7-.6v-3.2l2.7-.6.6-1.4-1.5-2.3 2.3-2.3 2.3 1.5 1.4-.6zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z") }
     val groupFill: ImageVector by lazy { solid("groupFill", "M9 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM7.5 13h3A6.5 6.5 0 0 1 17 19.5V21a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-1.5A6.5 6.5 0 0 1 7.5 13zm8.6-10.6a4.5 4.5 0 0 1 0 8.6 6 6 0 0 0 0-8.6zM18.5 13.6A6.5 6.5 0 0 1 23 19.5V21a1 1 0 0 1-1 1h-3v-2.5a8 8 0 0 0-2.4-5.7z") }
     val userFill: ImageVector by lazy { solid("userFill", "M12 2.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10 13h4a7 7 0 0 1 7 7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-1a7 7 0 0 1 7-7z") }

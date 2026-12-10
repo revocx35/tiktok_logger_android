@@ -32,6 +32,10 @@ Through the same server API as the web UI (`shared/api.d.ts` of tiktok_logger):
   player). Failed / too large / expired media can be retried.
 - **Sending:** text, replies and photos/videos/voice messages (Android 10+), all typed into TikTok's own composer by
   the server, then confirmed by re-reading the chat.
+- **Streaks (0.9.0, server v1.17):** Profile → *Streaks*: auto messages that keep TikTok streaks alive — one of your
+  texts to the chats you pick at set times of day (chosen weekdays, a time zone) or every N seconds/minutes/hours/days,
+  with a random delay and *streak mode* (skip a chat you already wrote to today). The server sends them, so the app
+  doesn't need to stay open. *Send now*, on/off switch, recent activity.
 - **Feed:** TikTok's For You as the server sees it — swipe up/down like TikTok's own app (the video follows your finger,
   the next one is already loaded and starts at once; since 0.7.0), tap to pause, double tap or ♥ to like, comments (with their replies) and **Send**, which puts the video's link into one of your
   chats, and a **Fit / Fill** button next to them that switches between the whole video with black bars and a video
@@ -89,7 +93,7 @@ release workflow when a `v*` tag is pushed; it is signed with the keystore in `K
 
 ## Server
 
-The app expects a tiktok_logger server (the same hostname you use in the browser). If the server sits behind authentik
+The app expects a tiktok_logger server (v1.17+ for the Streaks screen; older servers answer it with an error) (the same hostname you use in the browser). If the server sits behind authentik
 (Nginx Proxy Manager forward auth), the app signs in with authentik once — see [docs/authentik.md](docs/authentik.md);
 the default client id is `tiktoklogger-android`.
 

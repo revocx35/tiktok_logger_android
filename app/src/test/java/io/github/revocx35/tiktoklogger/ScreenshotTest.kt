@@ -336,6 +336,52 @@ class ScreenshotTest {
         compose.onNodeWithText("Choose your own password").assertExists()
         compose.onNodeWithText("Set password and continue").assertExists()
     }
+
+    private val streaks = object : io.github.revocx35.tiktoklogger.ui.screens.StreaksState {
+        private val h = 3_600_000L
+        override val data = io.github.revocx35.tiktoklogger.core.AutoMessageList(
+            jobs = listOf(
+                io.github.revocx35.tiktoklogger.core.AutoMessage(
+                    id = "a".repeat(24), name = "Streak keeper", chatIds = listOf(SampleData.ALI, SampleData.AYSE, SampleData.GROUP), messages = listOf("🔥"),
+                    schedule = io.github.revocx35.tiktoklogger.core.AutoMessageSchedule("times", listOf("20:00"), (0..6).toList()),
+                    timeZone = "Europe/Istanbul", jitterSeconds = 900, skipIfSentToday = true, nextRunAt = SampleData.now + 5 * h,
+                    lastRunAt = SampleData.now - 19 * h, lastStatus = io.github.revocx35.tiktoklogger.core.AutoMessageStatus.Sent, lastDetail = "2 sent, 1 skipped (already sent today)",
+                ),
+                io.github.revocx35.tiktoklogger.core.AutoMessage(
+                    id = "b".repeat(24), name = "Good morning", enabled = false, chatIds = listOf(SampleData.AYSE), messages = listOf("Good morning ☀️", "gm"),
+                    schedule = io.github.revocx35.tiktoklogger.core.AutoMessageSchedule("interval", every = 6, unit = io.github.revocx35.tiktoklogger.core.AutoMessageUnit.Hours),
+                    timeZone = "Europe/Istanbul", jitterSeconds = 120,
+                ),
+            ),
+            runs = listOf(
+                io.github.revocx35.tiktoklogger.core.AutoMessageRun("a".repeat(24), SampleData.now - 19 * h, SampleData.ALI, io.github.revocx35.tiktoklogger.core.AutoMessageStatus.Sent),
+                io.github.revocx35.tiktoklogger.core.AutoMessageRun("a".repeat(24), SampleData.now - 19 * h, SampleData.AYSE, io.github.revocx35.tiktoklogger.core.AutoMessageStatus.Skipped, "Already sent today"),
+            ),
+            sessionMode = io.github.revocx35.tiktoklogger.core.TtScheduleMode.Scheduled,
+            sendsPerHour = 3,
+        )
+        override val chats = SampleData.chats
+        override val error: String? = null
+        override val busyId: String? = null
+        override fun setEnabled(job: io.github.revocx35.tiktoklogger.core.AutoMessage, on: Boolean) = Unit
+        override fun runNow(id: String) = Unit
+        override fun delete(id: String) = Unit
+        override suspend fun save(id: String?, input: io.github.revocx35.tiktoklogger.core.AutoMessageInput) = Unit
+    }
+
+    @Test
+    fun phoneStreaks() = shot("phone_streaks") { io.github.revocx35.tiktoklogger.ui.screens.StreaksScreen(streaks, connected = true) }
+
+    @Test
+    fun phoneStreaksDark() = shot("phone_streaks_dark", dark = true) { io.github.revocx35.tiktoklogger.ui.screens.StreaksScreen(streaks, connected = true) }
+
+    @Test
+    fun phoneStreaksNew() {
+        shot("phone_streaks_list_for_new") { io.github.revocx35.tiktoklogger.ui.screens.StreaksScreen(streaks, connected = true) }
+        compose.onNodeWithText("New auto message").performClick()
+        compose.waitForIdle()
+        com.github.takahirom.roborazzi.captureScreenRoboImage("build/screenshots/phone_streaks_new.png")
+    }
 }
 
 @Composable
